@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Books Manager</title>
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 700px;
+      margin: auto;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0;
+    }
+
+    button {
+      padding: 10px;
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    th {
+      background: #007bff;
+      color: white;
+    }
+
+    .delete {
+      background: red;
+      padding: 5px 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box">
+    <h2>Books Manager</h2>
+
+    <form id="bookForm">
+      <input id="title" placeholder="Title" required>
+      <input id="author" placeholder="Author" required>
+      <input id="price" type="number" placeholder="Price" required>
+      <button>Add Book</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Price</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="booksBody"></tbody>
+    </table>
+  </div>
+
+<script>
+async function loadBooks() {
+  const res = await fetch("http://localhost:3000/books");
+  const books = await res.json();
+
+  const tbody = document.getElementById("booksBody");
+  tbody.innerHTML = "";
+
+  books.forEach(book => {
+    const row = tbody.insertRow();
+    row.innerHTML = `
+      <td>${book.id}</td>
+      <td>${book.title}</td>
+      <td>${book.author}</td>
+      <td>${book.price}</td>
+      <td>
+        <button class="delete" onclick="deleteBook(${book.id})">
+          Delete
+        </button>
+      </td>
+    `;
+  });
+}
+
+document.getElementById("bookForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const title = document.getElementById("title").value;
+  const author = document.getElementById("author").value;
+  const price = document.getElementById("price").value;
+
+  await fetch("http://localhost:3000/books", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ title, author, price })
+  });
+
+  e.target.reset();
+  loadBooks();
+});
+
+async function deleteBook(id) {
+  await fetch(`http://localhost:3000/books/${id}`, {
+    method: "DELETE"
+  });
+
+  loadBooks();
+}
+
+loadBooks();
+</script>
+
+</body>
+</html>
